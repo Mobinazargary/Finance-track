@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Income Tracker</title>
+
+<style>
+body { font-family: Arial; background:#f4f6fb; padding:40px; }
+
+.box {
+    background:white;
+    padding:35px;
+    margin-bottom:30px;
+    border-radius:18px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.08);
+}
+
+form { display:flex; flex-direction:column; gap:15px; }
+
+input, select {
+    padding:12px;
+    border-radius:8px;
+    border:1px solid #ddd;
+}
+
+.service-row {
+    display:flex;
+    justify-content:space-between;
+    padding:12px;
+    margin-bottom:8px;
+    background:#f9fafc;
+    border-radius:10px;
+}
+
+.left { display:flex; align-items:center; gap:10px; }
+
+.price-input { width:70px; }
+.qty-input { width:60px; }
+
+button {
+    padding:10px;
+    border-radius:8px;
+    border:none;
+    cursor:pointer;
+}
+
+.add-btn { background:#4CAF50; color:white; }
+
+.action-btn {
+    padding:6px 12px;
+    border-radius:8px;
+    font-size:12px;
+    color:white;
+}
+
+.edit-btn { background:#4CAF50; }
+.delete-btn { background:red; }
+
+.record-row {
+    display:flex;
+    align-items:center;
+    padding:10px 0;
+}
+
+.record-text { flex:1; }
+
+.actions {
+    margin-left:auto;
+    display:flex;
+    gap:8px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="box">
+<h2>Add Income</h2>
+
+<form method="POST" action="/add">
+<input type="date" name="date" required>
+
+{% for name, price in [('Furnace',150),('AC',150),('Water Heater',50),('Service',10),('Tankless',100)] %}
+<div class="service-row">
+<div class="left">
+<input type="checkbox" onchange="toggle(this)"> {{ name }}
+</div>
+<div>
+<input type="number" value="{{ price }}" class="price-input">
+<input type="number" value="1" class="qty-input" disabled>
+</div>
+</div>
+{% endfor %}
+
+<input type="number" name="amount" id="total" readonly>
+<input type="hidden" name="category" id="category">
+<input type="text" name="note" placeholder="Note">
+
+<button class="add-btn">Add</button>
+</form>
+</div>
+
+<div class="box" id="financial">
+<h3>💰 Financial Summary</h3>
+
+<p><b>Total:</b> {{ total }} $</p>
+<p><b>Paid:</b> {{ paid }} $</p>
+<p><b>Remaining:</b> {{ remaining }} $</p>
+
+<hr>
+
+<form method="POST" action="/add_payment">
+<input type="date" name="date">
+<input type="number" name="amount">
+<button class="add-btn">Add Payment</button>
+</form>
+
+<ul>
+{% for p in payments %}
+<li class="record-row">
+<span class="record-text">{{ p[2] }} → {{ p[1] }} $</span>
+<a href="/delete_payment/{{ p[0] }}">
+<button class="action-btn delete-btn">Delete</button>
+</a>
+</li>
+{% endfor %}
+</ul>
+</div>
+
+<div class="box">
+<h3>📊 Monthly Totals</h3>
+<ul>
+{% for m in monthly %}
+<li>{{ m[0] }} → {{ m[1] }} $</li>
+{% endfor %}
+</ul>
+</div>
+
+<div class="box" id="records">
+<h3>📋 All Records</h3>
+
+{% for month, records in grouped_data.items() %}
+<h4>{{ month }}</h4>
+<ul>
+{% for row in records %}
+<li class="record-row">
+
+<span class="record-text">
+{{ row[3] }} | {{ row[2] }} | <b>Total = {{ row[1] }}$</b> | {{ row[4] }}
+</span>
+
+<span class="actions">
+<a href="/edit/{{ row[0] }}"><button class="action-btn edit-btn">Edit</button></a>
+<a href="/delete/{{ row[0] }}"><button class="action-btn delete-btn">Delete</button></a>
+</span>
+
+</li>
+{% endfor %}
+</ul>
+{% endfor %}
+</div>
+
+<div class="box">
+<h3>🚫 Off Days (No Income)</h3>
+
+<form method="GET">
+<select name="month" onchange="this.form.submit()">
+{% for m in monthly %}
+<option value="{{ m[0] }}" {% if m[0]==selected_month %}selected{% endif %}>
+{{ m[0] }}
+</option>
+{% endfor %}
+</select>
+</form>
+
+<h4>{{ selected_month }}</h4>
+
+{% if off_list %}
+<ul>
+{% for d in off_list %}
+<li style="color:red;">{{ d }}</li>
+{% endfor %}
+</ul>
+
+<p><b>Total Off Days:</b> {{ off_count }}</p>
+{% else %}
+<p>✅ No Off Days</p>
+{% endif %}
+</div>
+
+<script>
+function toggle(cb){
+const row=cb.closest('.service-row');
+row.querySelector('.qty-input').disabled=!cb.checked;
+updateTotal();
+}
+
+function updateTotal(){
+let total=0, details=[];
+document.querySelectorAll('.service-row').forEach(row=>{
+const name=row.querySelector('.left').innerText.trim();
+const cb=row.querySelector('input[type=checkbox]');
+const price=row.querySelector('.price-input');
+const qty=row.querySelector('.qty-input');
+
+if(cb.checked){
+let p=parseFloat(price.value)||0;
+let q=parseInt(qty.value)||1;
+total+=p*q;
+details.push(name+":"+p+"x"+q);
+}
+});
+
+document.getElementById('total').value=total;
+document.getElementById('category').value=details.join(', ');
+}
+
+/* FIX */
+document.querySelector('form').addEventListener('submit', updateTotal);
+</script>
+
+</body>
+</html>

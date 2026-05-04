@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Edit</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: #f4f6fb;
+    padding: 40px;
+}
+
+/* BOX SAME STYLE */
+.box {
+    background: white;
+    padding: 35px;
+    margin: auto;
+    max-width: 500px;
+    border-radius: 18px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+}
+
+/* TITLE */
+h2 {
+    margin-bottom: 20px;
+}
+
+/* FORM */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* INPUTS */
+input {
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #ddd;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #4CAF50;
+}
+
+/* BUTTON */
+button {
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    background: #4CAF50;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+button:hover {
+    background: #2e7d32;
+}
+</style>
+
+</head>
+<body>
+
+<div class="box">
+<h2>Edit Record</h2>
+
+<form method="POST">
+<input type="date" name="date" value="{{record[3]}}">
+<input type="number" name="amount" value="{{record[1]}}">
+<input type="text" name="category" value="{{record[2]}}">
+<input type="text" name="note" value="{{record[4]}}">
+<button>Save</button>
+</form>
+
+</div>
+
+</body>
+</html>
